@@ -1,5 +1,5 @@
 """Conversioni con LibreOffice headless (soffice): DOC, DOCX, RTF, HTML in ODT per il
-Markdown, e documenti in PDF, PDF/A, ODT o DOCX.
+Markdown, e documenti in PDF, PDF/A, ODT, DOCX o HTML (con le immagini incorporate).
 
 Ogni conversione usa un profilo LibreOffice separato in una cartella temporanea, così più
 conversioni possono girare in parallelo; il semaforo limita quante (ognuna occupa
@@ -28,6 +28,8 @@ FILTRI = {
     "pdfa": 'pdf:writer_pdf_Export:{"SelectPdfVersion":{"type":"long","value":"2"}}',
     "odt": "odt",
     "docx": "docx:MS Word 2007 XML",
+    # HTML autosufficiente: le immagini incorporate come data URI, non in file a parte
+    "html": "html:HTML (StarWriter):EmbedImages",
 }
 
 
@@ -50,7 +52,7 @@ class LibreOffice:
 
     def converti(self, contenuto: bytes, estensione: str, formato: str) -> bytes:
         """Il documento (`estensione` di ingresso, es. ".docx") nel `formato` di uscita (pdf,
-        pdfa, odt, docx). Solleva `Occupato`, `TempoScaduto` o `ConversioneNonRiuscita`."""
+        pdfa, odt, docx, html). Solleva `Occupato`, `TempoScaduto` o `ConversioneNonRiuscita`."""
         if estensione not in INGRESSI:
             raise FormatoNonSupportato(f"Formato non supportato da LibreOffice: {estensione or 'sconosciuto'}")
         if formato not in FILTRI:

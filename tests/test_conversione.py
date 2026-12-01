@@ -60,6 +60,29 @@ def test_docx_con_tabella_a_celle_unite():
     assert "Entrate correnti" in testo
 
 
+@serve_libreoffice
+def test_docx_in_html_con_immagini_incorporate():
+    """DOCX in HTML: allineamenti e tabelle restano, le immagini sono data URI (nessun file a parte)."""
+    from pa_common.conversione import LibreOffice
+
+    png = (
+        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde"
+        b"\x00\x00\x00\x0cIDATx\x9cc\xf8\xcf\xc0\x00\x00\x03\x01\x01\x00\xc9\xfe\x92\xef\x00\x00\x00\x00IEND\xaeB`\x82"
+    )
+    import base64
+
+    sorgente = (
+        b'<html><body><p style="text-align:right"><b>All\'RPCT</b></p>'
+        b'<p><img src="data:image/png;base64,' + base64.b64encode(png) + b'" width="40"></p>'
+        b"<table border=1><tr><td>VERBALE n. ___</td></tr></table></body></html>"
+    )
+    lo = LibreOffice()
+    html = lo.converti(lo.converti(sorgente, ".html", "docx"), ".docx", "html").decode()
+    assert 'align="right"' in html
+    assert "VERBALE n. ___" in html
+    assert 'src="data:image/png;base64,' in html
+
+
 # --- PDF -------------------------------------------------------------------------------------
 
 
